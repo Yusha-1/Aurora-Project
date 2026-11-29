@@ -20,8 +20,8 @@ public class Tarife {
    //KOPYA İŞLEMİ İÇİN ÇAĞIRILACAK YAPILANDIRICI
   public Tarife(Tarife diger){
    //KOPYA İŞLEMİ YANİ new Tarife(kopya) GirisKaydı yapılandırıcısında yapılacak   
-     this.saatlikUcret=saatlikUcret;
-     this.ucretsizDakika=ucretsizDakika;
+     this.saatlikUcret=diger.saatlikUcret;
+     this.ucretsizDakika=diger.ucretsizDakika;
 
   }
    //SÜRE FARKINDAN ÜCRET HESAPLAMA FONKSİYONU 
@@ -36,10 +36,10 @@ public class Tarife {
       return 0.0;
 
    long ucretliDakika = toplamDakika - ucretsizDakika;
-     return (ucretliDakika /60.0) * saatlikUcret; 
+     return Math.ceil(ucretliDakika /60.0) * saatlikUcret; 
   }
    public double getSaatlikUcret() { return saatlikUcret ;} 
-   public int getucretsizDakika()  { return ucretsizDakika ;}
+   public int getUcretsizDakika()  { return ucretsizDakika ;}
 
    @Override 
    public String toString(){
