@@ -3,12 +3,12 @@ package otopark.model;
 public class ParkYeri {
 
 	
-	//  park yeri sinifi ozellikleri
+	//   park yeri sinifi ozellikleri
 	
 	private String yerNo;
 	private boolean dolu;
 
-	// constructor tanimlayip nesne olusturduk
+	//  constructor tanimlayip nesne olusturduk
 	public ParkYeri(String yerNo) {
 		this.yerNo = yerNo;
 		this.dolu = false ;    //en basta bos oldugu icin false.
@@ -26,6 +26,8 @@ public class ParkYeri {
 		return dolu;
 	}
 	
-	
+	public String getYerNo() {
+		return yerNo;
+	}
 	
 }
