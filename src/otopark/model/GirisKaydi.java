@@ -3,6 +3,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+
 public class GirisKaydi {
     private final int kayitId;
     private final Arac arac;
