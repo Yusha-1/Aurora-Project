@@ -1,13 +1,12 @@
 package otopark.islemler;
 
 import java.time.LocalDateTime;
-
 import otopark.model.BagliListe;
 import otopark.model.GirisKaydi;
 
 public class SiralamaIslemleri {
 
-    // ---------- Giriş saatine göre: Merge Sort (stabil) ----------
+    // ---- Giriş saatine göre: Merge Sort (stabil) ----
     public static BagliListe<GirisKaydi> girisSaatineGore(BagliListe<GirisKaydi> kayitlar) {
         GirisKaydi[] dizi = diziyeCevir(kayitlar);
         if (dizi.length > 1) {
@@ -34,7 +33,8 @@ public class SiralamaIslemleri {
         for (k = sol; k <= sag; k++) d[k] = gecici[k];
     }
 
-    // ---------- Toplam ücrete göre: Quick Sort ----------
+    // -- Toplam ücrete göre: Quick Sort --
+
     public static BagliListe<GirisKaydi> toplamUcretineGore(BagliListe<GirisKaydi> kayitlar) {
         GirisKaydi[] dizi = diziyeCevir(kayitlar);
         if (dizi.length > 1) {
@@ -51,7 +51,9 @@ public class SiralamaIslemleri {
     }
 
     private static int bol(GirisKaydi[] d, int dusuk, int yuksek) {
-        // median-of-three: sıralı veride O(n^2) durumunu önler
+
+        // sıralı veride O(n^2) durumunu önler
+
         int orta = dusuk + (yuksek - dusuk) / 2;
         if (d[orta].getUcret()   < d[dusuk].getUcret()) swap(d, orta, dusuk);
         if (d[yuksek].getUcret() < d[dusuk].getUcret()) swap(d, yuksek, dusuk);
@@ -76,7 +78,8 @@ public class SiralamaIslemleri {
         d[b] = t;
     }
 
-    // ---------- BagliListe <-> dizi ----------
+    // ---- BagliListe <-> dizi ----
+
     private static GirisKaydi[] diziyeCevir(BagliListe<GirisKaydi> liste) {
         GirisKaydi[] dizi = new GirisKaydi[liste.boyut()];
         for (int i = 0; i < dizi.length; i++) {
