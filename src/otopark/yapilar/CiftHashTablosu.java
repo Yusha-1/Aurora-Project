@@ -1,6 +1,6 @@
 package otopark.yapilar;
 
-public class HashTablosu<K, V> {
+public class CiftHashTablosu<K, V> {
 
     private static class Girdi<K, V> {
         final K anahtar;
@@ -14,14 +14,15 @@ public class HashTablosu<K, V> {
         }
     }
 
-    private static final int BASLANGIC_KAPASITE = 16;
-    private static final double YUK_FAKTORU = 0.75;
+    private static final Object SILINDI = new Object();
+    private static final int BASLANGIC_KAPASITE = 17;
+    private static final double YUK_FAKTORU = 0.5;
 
-    private Girdi<K, V>[] kovalar;
+    private Object[] kovalar;
     private int boyut;
 
-    public HashTablosu() {
-        kovalar = yeniDizi(BASLANGIC_KAPASITE);
+    public CiftHashTablosu() {
+        kovalar =  new Object(BASLANGIC_KAPASITE);
     }
 
     public void koy(K anahtar, V deger){
