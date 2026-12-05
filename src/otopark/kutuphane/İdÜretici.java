@@ -6,8 +6,7 @@ public class İdÜretici {
 
     private static long durum = tohumUret();
 
-    private static String [] kullanilanlar = new String [16];
-    private static int adet = 0;
+    private static final  IdKumesi kullanilanlar = new IdKumesi();
 
     private İdÜretici(){}
 
@@ -51,37 +50,15 @@ public class İdÜretici {
         return harfVar && rakamVar;
     }
 
-    private static boolean kullanildiMi(String id) {
-        for (int i = 0; i < adet; i++) {
-            if (kullanilanlar[i].equals(id)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static void kaydet(String id) {
-        if (adet == kullanilanlar.length) {
-            String[] yeni = new String[kullanilanlar.length * 2];
-            for (int i = 0; i < adet; i++) {
-                yeni[i] = kullanilanlar[i];
-            }
-            kullanilanlar = yeni;
-        }
-        kullanilanlar[adet] = id;
-        adet++;
-    }
-
     // Yeni, benzersiz bir id üretir. 
-    public static synchronized String uret() {
+     public static synchronized String uret() {
         while (true) {
             String aday = adayUret();
-            if (harfVeRakamVarMi(aday) && !kullanildiMi(aday)) {
-                kaydet(aday);
+            // ekle(): id yoksa ekler ve true döner, varsa false döner (kontrol + ekleme tek adımda)
+            if (harfVeRakamVarMi(aday) && kullanilanlar.ekle(aday)) {
                 return aday;
             }
         }
+     }
     }
 
-
-}
