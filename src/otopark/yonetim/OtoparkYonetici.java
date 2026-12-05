@@ -7,17 +7,17 @@ import otopark.model.GirisKaydi;
 import otopark.model.ParkYeri;
 import otopark.model.Tarife;
 import otopark.yapilar.BagliListe;
-import otopark.yapilar.HashTablosu;
+import otopark.yapilar.CiftHashTablosu;
 import otopark.yapilar.MinYigin;
 
 public class OtoparkYonetici {
 
-    private final HashTablosu<String, ParkYeri> parkYerleri = new HashTablosu<>();
-    private final MinYigin<ParkYeri> bosYerler = new MinYigin<>((a,b) -> yerNoKarsilastir(a.getYerNo(), b.getYerNo()));
-    private final HashTablosu<String, Arac> araclar = new HashTablosu<>();
-    private final HashTablosu<String, GirisKaydi> aktifGirisler = new HashTablosu<>();
+    private final CiftHashTablosu<String, ParkYeri> parkYerleri = new CiftHashTablosu<>();
+    private final MinYigin<ParkYeri> bosYerler = new MinYigin<>((a, b) -> yerNoKarsilastir(a.getYerNo(), b.getYerNo()));
+    private final CiftHashTablosu<String, Arac> araclar = new CiftHashTablosu<>();
+    private final CiftHashTablosu<String, GirisKaydi> aktifGirisler = new CiftHashTablosu<>();
     private final BagliListe<GirisKaydi> tamamlananlar = new BagliListe<>();
-    private final HashTablosu<String, Boolean> kullanilmisYerler = new HashTablosu<>();
+    private final CiftHashTablosu<String, Boolean> kullanilmisYerler = new CiftHashTablosu<>();
 
     private Tarife guncelTarife;
 
@@ -81,22 +81,22 @@ public class OtoparkYonetici {
             throw new IllegalStateException("Otopark dolu.");
         }
         ParkYeri yer = bosYerler.cikar();
-        GirisKaydi kayit = new GirisKaydi(arac, yer, GuncelTarife; zaman);
+        GirisKaydi kayit = new GirisKaydi(arac, yer, guncelTarife, zaman);
         kullanilmisYerler.koy(yer.getYerNo(), Boolean.TRUE);
         aktifGirisler.koy(plaka, kayit);
         return kayit;
     }
 
-    public GirisKaydi cikisYap(string plaka, LocalDateTime zaman){
+    public GirisKaydi cikisYap(String plaka, LocalDateTime zaman){
         plaka = plakaNormalize(plaka);
 
-        GirisKaydi kayit aktifGirisler.getir(plaka);
+        GirisKaydi kayit = aktifGirisler.getir(plaka);
         if (kayit == null) {
             throw new IllegalStateException("Bu plakayla içeride araç yok: " + plaka);
 
         }
         kayit.cikisYap(zaman);
-        bosYerler.ekle(kayit.getParkyeri());
+        bosYerler.ekle(kayit.getParkYeri());
         aktifGirisler.sil(plaka);
         tamamlananlar.sonaEkle(kayit);
         return kayit;
@@ -135,13 +135,14 @@ public class OtoparkYonetici {
         if (arac == null) {
             throw new IllegalStateException("Araç kayıtlı değil: " + plaka);
         }
-        arac.setSahipadi(yeniAd);
+        arac.setSahipAdi(yeniAd);
         arac.setTelefon(yeniTelefon);
     }
 
-    public void cikisZamaniGuncelle(int kayitId, LocalDateTime yeniCikis) {
+        public void cikisZamaniGuncelle(int kayitId, LocalDateTime yeniCikis) {
         for (GirisKaydi k : tamamlananlar) {
             if (k.getKayitId() == kayitId) {
+                k.cikisZamaniGuncelle(yeniCikis);
                 return;
             } 
         }
