@@ -5,12 +5,10 @@ public class CiftHashTablosu<K, V> {
     private static class Girdi<K, V> {
         final K anahtar;
         V deger;
-        Girdi<K, V> sonraki;
 
-        Girdi(K anahtar, V deger, Girdi<K, V> sonraki) {
+        Girdi(K anahtar, V deger) {
             this.anahtar = anahtar;
             this.deger = deger;
-            this.sonraki = sonraki;
         }
     }
 
@@ -22,108 +20,149 @@ public class CiftHashTablosu<K, V> {
     private int boyut;
 
     public CiftHashTablosu() {
-        kovalar =  new Object(BASLANGIC_KAPASITE);
+        kovalar =  new Object[BASLANGIC_KAPASITE];
     }
 
-    public void koy(K anahtar, V deger){
-        if (anahtar == null){
+    public void koy(K anahtar, V deger) {
+        if (anahtar == null) {
             throw new IllegalArgumentException("Anahtar null olamaz.");
         }
-        Girdi<K, V> mevcut = bul(anahtar);
-        if (mevcut != null){
-            mevcut.deger = deger;
-            return;
-        }
-        int i = indeksBul(anahtar, kovalar.length);
-        kovalar[i] = new Girdi<>(anahtar, deger, kovalar[i]);
-        boyut++;
-        if(boyut > kovalar.length * YUK_FAKTORU){
+        if ((boyut + 1) > kovalar.length * YUK_FAKTORU) {
             genislet();
         }
+        int h1 = h1(anahtar, kovalar.length);
+        int h2 = h2(anahtar, kovalar.length);
+        int ilkBosYer = -1;
+        for (int i = 0; i < kovalar.length; i++) {
+            int idx = (h1 + i * h2) % kovalar.length;
+            Object hucre = kovalar[idx];
+            if (hucre == null) {
+                int yazilacakYer = (ilkBosYer != -1) ? ilkBosYer : idx;
+                kovalar[yazilacakYer] = new Girdi<>(anahtar, deger);
+                boyut++;
+                return;
+            }
+            if (hucre == SILINDI) {
+                if (ilkBosYer == -1) {
+                    ilkBosYer = idx;
+                }
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            Girdi<K, V> girdi = (Girdi<K, V>) hucre;
+            if (girdi.anahtar.equals(anahtar)) {
+                girdi.deger = deger;
+                return;
+            }
+        }
+        throw new IllegalStateException("Tablo dolu, bu olmamalıydı.");
     }
 
-    public V getir(K anahtar){
-        Girdi<K, V> g = bul(anahtar);
-        return g == null ? null : g.deger;
-    }
-
-    public boolean iceriyor (K anahtar){
-        return bul(anahtar) != null;
-    }
-
-    public V sil (K anahtar) {
-        if (anahtar == null){
+    public V getir(K anahtar) {
+        int idx = bul(anahtar);
+        if (idx == -1) {
             return null;
         }
-        int i = indeksBul(anahtar, kovalar.length);
-        Girdi<K, V> onceki = null;
-        Girdi<K, V> g = kovalar[i];
-        while (g != null){
-            if (g.anahtar.equals(anahtar)){
-                if (onceki == null){
-                    kovalar[i] = g.sonraki;
-                }else{
-                    onceki.sonraki = g.sonraki;
-                }
-                boyut--;
-                return g.deger;
-            }
-            onceki = g;
-            g = g.sonraki;
-        }
-        return null;
+        @SuppressWarnings("unchecked")
+        Girdi<K, V> girdi = (Girdi<K, V>) kovalar[idx];
+        return girdi.deger;
     }
 
-        public BagliListe<V> degerler(){
+    public boolean iceriyor(K anahtar) {
+        return bul(anahtar) != -1;
+    }
+
+    public V sil(K anahtar) {
+        int idx = bul(anahtar);
+        if (idx == -1) {
+            return null;
+        }
+        @SuppressWarnings("unchecked")
+        Girdi<K, V> girdi = (Girdi<K, V>) kovalar[idx];
+        kovalar[idx] = SILINDI;
+        boyut--;
+        return girdi.deger;
+    }
+
+    public int boyut() {
+        return boyut;
+    }
+
+    public boolean bosMu() {
+        return boyut == 0;
+    }
+
+    public BagliListe<V> degerler() {
         BagliListe<V> liste = new BagliListe<>();
-        for (Girdi<K, V> kova : kovalar){
-            for (Girdi<K, V> g = kova; g != null; g = g.sonraki){
-                liste.sonaEkle(g.deger);
+        for (Object hucre : kovalar) {
+            if (hucre != null && hucre != SILINDI) {
+                @SuppressWarnings("unchecked")
+                Girdi<K, V> girdi = (Girdi<K, V>) hucre;
+                liste.sonaEkle(girdi.deger);
             }
         }
         return liste;
     }
 
-    public int boyut(){
-        return boyut;
+    private int bul(K anahtar) {
+        if (anahtar == null) {
+            return -1;
+        }
+        int h1 = h1(anahtar, kovalar.length);
+        int h2 = h2(anahtar, kovalar.length);
+        for (int i = 0; i < kovalar.length; i++) {
+            int idx = (h1 + i * h2) % kovalar.length;
+            Object hucre = kovalar[idx];
+            if (hucre == null) {
+                return -1;
+            }
+            if (hucre == SILINDI) {
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            Girdi<K, V> girdi = (Girdi<K, V>) hucre;
+            if (girdi.anahtar.equals(anahtar)) {
+                return idx;
+            }
+        }
+        return -1;
     }
 
-    @SuppressWarnings({"unchecked"})
-    private Girdi<K, V>[] yeniDizi(int kapasite) {
-        return (Girdi<K, V>[]) new Girdi[kapasite];
-    }
-
-    private int indeksBul(K anahtar, int kapasite) {
+    private int h1(K anahtar, int kapasite) {
         return (anahtar.hashCode() & 0x7fffffff) % kapasite;
     }
 
-    private Girdi<K, V> bul(K anahtar){
-        if (anahtar == null){
-            return null;
-        }
-        int i = indeksBul(anahtar, kovalar.length);
-        for (Girdi<K, V> g = kovalar[i]; g != null; g = g.sonraki) {
-            if (g.anahtar.equals(anahtar)) {
-                return g;
-            }
-        }
-        return null;
+    private int h2(K anahtar, int kapasite) {
+        return 1 + (anahtar.hashCode() & 0x7fffffff) % (kapasite - 1);
     }
 
-        private void genislet() {
-        Girdi<K, V>[] eski = kovalar;
-        Girdi<K, V>[] yeni = yeniDizi(eski.length * 2);
-        for (Girdi<K, V> kova : eski){
-            Girdi<K, V> g = kova;
-            while (g != null){
-                Girdi<K, V> sonraki = g.sonraki;
-                int j = indeksBul(g.anahtar, yeni.length);
-                g.sonraki = yeni[j];
-                yeni[j] = g;
-                g = sonraki;
+    private void genislet() {
+        Object[] eski = kovalar;
+        kovalar = new Object[sonrakiAsal(eski.length * 2)];
+        boyut = 0;
+        for (Object hucre : eski) {
+            if (hucre != null && hucre != SILINDI) {
+                @SuppressWarnings("unchecked")
+                Girdi<K, V> girdi = (Girdi<K, V>) hucre;
+                koy(girdi.anahtar, girdi.deger);
             }
         }
-        kovalar = yeni;
+    }
+
+    private static boolean asalMi(int n) {
+        if (n < 2) return false;
+        for (int i = 2; (long) i * i <= n; i++) {
+            if (n % i == 0) return false;
+        }
+        return true;
+    }
+
+    private static int sonrakiAsal(int n) {
+        if (n % 2 == 0) n++;
+        while (!asalMi(n)) {
+            n += 2;
+        }
+        return n;
     }
 }
 
