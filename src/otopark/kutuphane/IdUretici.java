@@ -1,6 +1,6 @@
 package otopark.kutuphane;
 
-public class İdÜretici {
+public class IdUretici {
     private static final String KARAKTERLER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final int UZUNLUK = 8;
 
@@ -8,7 +8,7 @@ public class İdÜretici {
 
     private static final  IdKumesi kullanilanlar = new IdKumesi();
 
-    private İdÜretici(){}
+    private IdUretici(){}
 
   // Her çalıştırmada farklı bir başlangıç değeri: saat bilgilerinden türetilir. 
     private static long tohumUret() {
