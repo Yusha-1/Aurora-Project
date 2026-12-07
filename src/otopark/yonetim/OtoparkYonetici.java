@@ -139,12 +139,15 @@ public class OtoparkYonetici {
         arac.setTelefon(yeniTelefon);
     }
 
-        public void cikisZamaniGuncelle(int kayitId, LocalDateTime yeniCikis) {
+        public void cikisZamaniGuncelle(String kayitId, LocalDateTime yeniCikis) {
+        if (kayitId == null) {
+            throw new IllegalArgumentException("Kayıt ID boş olamaz.");
+        }
         for (GirisKaydi k : tamamlananlar) {
-            if (k.getKayitId() == kayitId) {
+            if (k.getKayitId().equals(kayitId)) {
                 k.cikisZamaniGuncelle(yeniCikis);
                 return;
-            } 
+            }
         }
         throw new IllegalStateException("Tamamlanmış kayıt bulunamadı: #" + kayitId);
     }
