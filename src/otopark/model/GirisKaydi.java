@@ -1,10 +1,11 @@
 package otopark.model;
-import java.time.Duration;
+import otopark.kutuphane.Sure;
+import otopark.kutuphane.IdUretici;
 import java.time.LocalDateTime;
-import java.util.Objects;
+
 
 public class GirisKaydi {
-    private final int kayitId;
+    private final String kayitId;
     private final Arac arac;
     private final ParkYeri parkYeri;
     private final LocalDateTime girisZamani;
@@ -12,7 +13,6 @@ public class GirisKaydi {
     private final Tarife uygulananTarife;
     private double ucret;
 
-    private static int idSayac = 1;
 
     // NORMAL KULLANIM: giriş zamanı "şimdi" olur
     public GirisKaydi(Arac arac, ParkYeri parkYeri, Tarife guncelTarife) {
@@ -21,11 +21,16 @@ public class GirisKaydi {
 
     // TEST / GEÇMİŞ TARİHLİ KAYIT İÇİN: giriş zamanı dışarıdan verilir
     public GirisKaydi(Arac arac, ParkYeri parkYeri, Tarife guncelTarife, LocalDateTime girisZamani) {
-        Objects.requireNonNull(arac, "Araç boş olamaz.");
-        Objects.requireNonNull(guncelTarife, "Tarife boş olamaz.");
-        Objects.requireNonNull(girisZamani, "Giriş zamani boş olamaz.");
-
-        this.kayitId = idSayac++;
+       if (arac == null) {
+            throw new IllegalArgumentException("Araç boş olamaz.");
+        }
+        if (guncelTarife == null) {
+            throw new IllegalArgumentException("Tarife boş olamaz.");
+        }
+        if (girisZamani == null) {
+            throw new IllegalArgumentException("Giriş zamani boş olamaz.");
+        }
+        this.kayitId = IdUretici.uret();
         this.arac = arac;
         this.parkYeri = parkYeri;
         this.girisZamani = girisZamani;
@@ -64,16 +69,18 @@ public class GirisKaydi {
     }
 
     private void hesaplaVeAta(LocalDateTime cikis) {
-        Objects.requireNonNull(cikis, "Cikis zamani boş olamaz.");
+        if (cikis == null) {
+            throw new IllegalArgumentException("Çıkış zamanı boş olamaz.");
+        }
         if (cikis.isBefore(this.girisZamani)) {
-            throw new IllegalArgumentException("Cikis zamani giriş zamanindan önce olamaz.");
+            throw new IllegalArgumentException("Çıkış zamanı giriş zamanından önce olamaz.");
         }
         this.cikisZamani = cikis;
-        this.ucret = this.uygulananTarife.ucretHesapla(Duration.between(this.girisZamani, cikis));
+        this.ucret = this.uygulananTarife.ucretHesapla(Sure.arasinda(this.girisZamani, cikis));
     }
 
     // GETTER METHODLARI
-    public int getKayitId() { return kayitId; }
+    public String getKayitId() { return kayitId; }
     public Arac getArac() { return arac; }
     public ParkYeri getParkYeri() { return parkYeri; }
     public LocalDateTime getGirisZamani() { return girisZamani; }
