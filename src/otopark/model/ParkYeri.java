@@ -26,6 +26,12 @@ public class ParkYeri {
 		return dolu;
 	}
 	
-	
+	public String getYerNo() {
+		return yerNo;
+	}
+	@Override
+	public String toString() {
+		return "ParkYeri{yerNo=" + yerNo + ", dolu=" + dolu + "}";
+	}
 	
 }

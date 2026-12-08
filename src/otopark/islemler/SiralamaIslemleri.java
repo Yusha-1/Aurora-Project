@@ -1,7 +1,9 @@
+package otopark.islemler;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import otopark.islemler.SiralamaIslemleri;
+import otopark.model.GirisKaydi;
 
 
 public class SiralamaIslemleri {
@@ -73,7 +75,7 @@ public class SiralamaIslemleri {
         if (liste.get(orta).getUcret() < liste.get(dusuk).getUcret())  swap(liste, orta, dusuk);
         if (liste.get(yuksek).getUcret() < liste.get(dusuk).getUcret()) swap(liste, yuksek, dusuk);
         if (liste.get(yuksek).getUcret() < liste.get(orta).getUcret())  swap(liste, yuksek, orta);
-        swap(liste, orta, yuksek); // pivotu sona al
+        swap(liste, orta, yuksek);  // pivotu sona al
 
         double pivot = liste.get(yuksek).getUcret();
         int i = dusuk - 1;
