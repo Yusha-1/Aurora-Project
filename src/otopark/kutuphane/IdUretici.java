@@ -1,4 +1,5 @@
 package otopark.kutuphane;
+import otopark.yapilar.CiftHashTablosu;
 
 public class IdUretici {
     private static final String KARAKTERLER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -6,7 +7,7 @@ public class IdUretici {
 
     private static long durum = tohumUret();
 
-    private static final  IdKumesi kullanilanlar = new IdKumesi();
+    private static final CiftHashTablosu<String, Boolean> kullanilanlar = new CiftHashTablosu<>();
 
     private IdUretici(){}
 
@@ -55,7 +56,7 @@ public class IdUretici {
         while (true) {
             String aday = adayUret();
             // ekle(): id yoksa ekler ve true döner, varsa false döner (kontrol + ekleme tek adımda)
-            if (harfVeRakamVarMi(aday) && kullanilanlar.ekle(aday)) {
+            if (harfVeRakamVarMi(aday) && kullanilanlar.iceriyor(aday)) {
                 return aday;
             }
         }
