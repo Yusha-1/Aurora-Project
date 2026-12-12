@@ -1,39 +1,73 @@
 package otopark.islemler;
 
-import java.time.LocalDate;
+//import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 
+import otopark.yonetim.OtoparkYonetici;
+import otopark.yapilar.BagliListe;
 import otopark.model.GirisKaydi;
-//import otopark.model.Arac;
-//import otopark.model.ParkYeri;
+import otopark.model.ParkYeri;
 
 public class SorgulIslemleri{
 
-    public ArrayList<GirisKaydi> tarihAraligi(List<GirisKaydi> kayitlar,LocalDateTime bas,LocalDateTime bit){
-        ArrayList<GirisKaydi> sonuc = new ArrayList<>();
+    private final OtoparkYonetici yonetici;
 
-        if(kayitlar == null || bas == null || bit == null || bas.isAfter(bit)){
+    public SorgulIslemleri(OtoparkYonetici yonetici){
+        this.yonetici = yonetici;
+    }
+
+    public GirisKaydi plakaIleBul(String plaka){
+        if(plaka==null || plaka.trim().isEmpty()){
+            return null;
+        }
+        return yonetici.aktifKayitBul(plaka);
+    }
+
+    public BagliListe<GirisKaydi>icerdekiAraclar(){
+        return yonetici.getAktifGirisler();
+    }
+    ////////////PARK YERİ İLE BULMA
+    public ParkYeri parkYeriIleBul(String yerNo){
+        if(yerNo == null || yerNo.trim().isEmpty()){
+            return null;
+        }
+        String aranan = yerNo.trim().toUpperCase();
+
+        for(GirisKaydi kayit : yonetici.getAktifGirisler()){
+            if(kayit.getParkYeri().getYerNo().equals(aranan)){
+                return kayit.getParkYeri();
+            }
+
+        }
+        return null;
+    }
+
+    //Tarih aralığı ile Sorgulama
+    public BagliListe<GirisKaydi> tarihAraligi(LocalDateTime bas,LocalDateTime bit){
+        BagliListe<GirisKaydi> sonuc = new BagliListe<>();
+
+        if(bas == null || bit == null || bas.isAfter(bit)){
             return sonuc;
         }
         
+        araliktakileriEkle(yonetici.getTamamlananlar(),bas,bit,sonuc);
+        araliktakileriEkle(yonetici.getAktifGirisler(),bas,bit,sonuc);
+        return sonuc;
 
-        for(GirisKaydi kayit : kayitlar){
+        
+    }
+    
+    private void araliktakileriEkle(BagliListe<GirisKaydi> kaynak,LocalDateTime bas,LocalDateTime bit, BagliListe<GirisKaydi> sonuc){
+        for(GirisKaydi kayit : kaynak){
             LocalDateTime giris = kayit.getGirisZamani();
-
-        if(!giris.isBefore(bas) && ! giris.isAfter(bit)){
-            sonuc.add(kayit);
+            if(!giris.isBefore(bas)&&!giris.isAfter(bit)){
+                sonuc.sonaEkle(kayit);
+            }
         }
-    }
-    return sonuc;
-}
 
-    public ArrayList<GirisKaydi> tarihAraligi(List<GirisKaydi> kayitlar, LocalDate bas, LocalDate bit){
-        if(bas == null || bit == null){
-            return new ArrayList<>();
-        }
-        return tarihAraligi(kayitlar,bas.atStartOfDay(),bit.atTime(23,59,59,999_999_999));
+    
     }
+
+    
 }
