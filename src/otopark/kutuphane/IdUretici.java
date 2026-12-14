@@ -56,7 +56,8 @@ public class IdUretici {
         while (true) {
             String aday = adayUret();
             // ekle(): id yoksa ekler ve true döner, varsa false döner (kontrol + ekleme tek adımda)
-            if (harfVeRakamVarMi(aday) && kullanilanlar.iceriyor(aday)) {
+            if (harfVeRakamVarMi(aday) && !kullanilanlar.iceriyor(aday)) {
+                kullanilanlar.koy(aday, true);
                 return aday;
             }
         }
