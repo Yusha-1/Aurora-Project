@@ -55,6 +55,11 @@ public class CiftHashTablosu<K, V> {
                 return;
             }
         }
+        if (ilkBosYer != -1) {
+            kovalar[ilkBosYer] = new Girdi<>(anahtar, deger);
+            boyut++;
+            return;
+        }
         throw new IllegalStateException("Tablo dolu, bu olmamalıydı.");
     }
 

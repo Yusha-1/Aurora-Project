@@ -1,7 +1,6 @@
 package otopark.yonetim;
 
 import java.time.LocalDateTime;
-
 import otopark.model.Arac;
 import otopark.model.GirisKaydi;
 import otopark.model.ParkYeri;
@@ -85,6 +84,30 @@ public class OtoparkYonetici {
         kullanilmisYerler.koy(yer.getYerNo(), Boolean.TRUE);
         aktifGirisler.koy(plaka, kayit);
         return kayit;
+    }
+
+    public GirisKaydi girisYap(String plaka, String yerNo, LocalDateTime zaman) {
+    plaka = plakaNormalize(plaka);
+    yerNo = yerNoNormalize(yerNo);
+    if (zaman == null) {
+        throw new IllegalArgumentException("Giriş zamanı boş olamaz.");
+    }
+    Arac arac = araclar.getir(plaka);
+    if (arac == null) {
+        throw new IllegalStateException("Araç kayıtlı değil: " + plaka);
+    }
+    if (aktifGirisler.iceriyor(plaka)) {
+        throw new IllegalStateException("Bu araç zaten içeride: " + plaka);
+    }
+    ParkYeri yer = parkYerleri.getir(yerNo);
+    if (yer == null || yer.isDolu()) {
+        throw new IllegalStateException("Park yeri uygun değil: " + yerNo);
+    }
+    bosYerler.sil(yer);
+    GirisKaydi kayit = new GirisKaydi(arac, yer, guncelTarife, zaman);
+    kullanilmisYerler.koy(yerNo, Boolean.TRUE);
+    aktifGirisler.koy(plaka, kayit);
+    return kayit;
     }
 
     public GirisKaydi cikisYap(String plaka, LocalDateTime zaman){
