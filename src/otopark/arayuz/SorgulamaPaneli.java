@@ -28,13 +28,13 @@ public class SorgulamaPaneli extends JPanel {
         JTextField bit = new JTextField(LocalDate.now().format(gun),10);
         JTextField plaka = new JTextField(10);
         JTextField yerNo = new JTextField(6);
-        JButton tarihBul = new JButton("Tarihe göre ", Gorunum.MAVI);
-        JButton plakaBul = new JButton("PLAKA Bul",Gorunum.MAVI);
-        JButton yerBul = new JButton("Yer Bul",Gorunum.MAVI);
-        JButton icerdekiler =new JButton("İçerideki Araçlar",Gorunum.KIRMIZI);
+        JButton tarihBul =      Gorunum.buton("Tarihe göre ", Gorunum.MAVI);
+        JButton plakaBul =      Gorunum.buton("PLAKA Bul",Gorunum.MAVI);
+        JButton yerBul   =      Gorunum.buton("Yer Bul",Gorunum.MAVI);
+        JButton icerdekiler =   Gorunum.buton("İçerideki Araçlar",Gorunum.KIRMIZI);
         DefaultTableModel model = Yardimci.tabloModeli();
 
-        JPanel ilk = new Jpanel(new FlowLayout());
+        JPanel ilk = new JPanel(new FlowLayout());
         ilk.setOpaque(false);
         ilk.add(new JLabel("Başlangıç: "));
         ilk.add(bas);
@@ -82,7 +82,7 @@ public class SorgulamaPaneli extends JPanel {
             Yardimci.doldur(model, sonuc);
         }));
 
-        icerde.addActionListener(e -> Yardimci.calistir(this,
+        icerdekiler.addActionListener(e -> Yardimci.calistir(this,
                 () -> Yardimci.doldur(model, sorgu.icerdekiAraclar())));
 
     
