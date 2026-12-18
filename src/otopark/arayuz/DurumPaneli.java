@@ -1,6 +1,5 @@
 package otopark.arayuz;
 
-import otopark.yonetim.OtoparkYonetici;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -149,6 +148,13 @@ public class DurumPaneli extends JPanel {
     }
 
     private void girisIslemi() {
+        if (yerSecimi.getItemCount() == 0){
+            throw new IllegalStateException("Bu katta boş yer yok.");
+        }
+        String yer = (String) yerSecimi.getSelectedItem();
+        if (yer == null){
+            throw new IllegalStateException("Lütfen bir park yeri seçiniz.");
+        }
         if (yonetici.aracBul(plaka.getText()) == null) {
             String ad = JOptionPane.showInputDialog(this, "Yeni araç. Sahip adı:");
             if (ad == null) return;
@@ -156,8 +162,6 @@ public class DurumPaneli extends JPanel {
             if (telefon == null) return;
             yonetici.aracEkle(plaka.getText(), ad, telefon);
         }
-        String yer = (String) yerSecimi.getSelectedItem();
-        if (yer == null) throw new IllegalStateException("Bu katta boş yer yok.");
         yonetici.girisYap(plaka.getText(), yer, LocalDateTime.now());
         plaka.setText("");
         yenile();
@@ -169,15 +173,14 @@ public class DurumPaneli extends JPanel {
         LocalDateTime simdi = LocalDateTime.now();
         double ucret = k.getUygulananTarife()
                 .ucretHesapla(Sure.arasinda(k.getGirisZamani(), simdi));
-        int cevap = JOptionPane.showConfirmDialog(this,
-                "Ücret: ₺" + ucret + "\nÖdeme alındı mı?", "Ödeme", JOptionPane.YES_NO_OPTION);
+        int cevap = JOptionPane.showConfirmDialog(this,"Ücret: " + String.format("₺%.2f", ucret) + "\nÖdeme alındı mı?", "Ödeme", JOptionPane.YES_NO_OPTION);
         if (cevap != JOptionPane.YES_OPTION) return;
         yonetici.cikisYap(plaka.getText(), simdi);
         plaka.setText("");
         yenile();
     }
     
-    public void yenile() {
+    public final void yenile() {
         tarih.setText(LocalDateTime.now().format(DateTimeFormatter.ofPattern(
                 "d MMMM yyyy, EEEE  |  HH:mm", Locale.forLanguageTag("tr-TR"))));
 
@@ -193,7 +196,7 @@ public class DurumPaneli extends JPanel {
         for (GirisKaydi k : yonetici.getTamamlananlar()) {
             if (k.getCikisZamani().toLocalDate().equals(LocalDate.now())) bugun += k.getUcret();
         }
-        gelir.setText("₺" + bugun);
+        gelir.setText(String.format("₺%.2f", bugun));
 
         int girisSayisi = 0;
         for (GirisKaydi k : Yardimci.tumKayitlar(yonetici)) {
@@ -219,13 +222,23 @@ public class DurumPaneli extends JPanel {
         int bosAdet = 0;
         while (!yerler.bosMu()) {
             ParkYeri y = yerler.cikar();
-            String yazilan = "BOŞ";
-            for (GirisKaydi k : yonetici.getAktifGirisler()) {
-                if (k.getParkYeri() == y) yazilan = k.getArac().getPlaka();
-            }
             String no = y.getYerNo();
-            String kod = no.length() == 4
-                    ? no.substring(1, 2) + Integer.parseInt(no.substring(2)) : no;
+            
+            String yazilan = "BOŞ";
+            if(y.isDolu()){
+                for(GirisKaydi k : yonetici.getAktifGirisler()){
+                    if(k.getParkYeri() == y){
+                        yazilan = k.getArac().getPlaka();
+                        break;
+                    }
+                }
+            }
+
+            String kod = no;
+            if (no.length() == 4 && Character.isDigit(no.charAt(2)) && Character.isDigit(no.charAt(3))) {
+                kod = no.substring(1, 2) + String.valueOf(Integer.parseInt(no.substring(2)));
+            }
+
             JButton kutu = new Gorunum.ParkKutusu(kod, yazilan, y.isDolu());
             String kutuPlakasi = yazilan;
             kutu.addActionListener(e -> {
@@ -236,19 +249,21 @@ public class DurumPaneli extends JPanel {
                 }
             });
             harita.add(kutu);
+
             if (!y.isDolu()) {
                 yerSecimi.addItem(no);
                 bosAdet++;
             }
         }
+        yerSecimi.setSelectedIndex(-1);
         harita.revalidate();
         harita.repaint();
 
-        bosAlt.setText("Kat " + kat + "'de " + bosAdet + " boş yer");
+        bosAlt.setText("Tüm otopark  |  Kat " + kat + "'de " + bosAdet + " boş");
         bosSayisi.setText("● Boş (" + bosAdet + ")  ");
         doluSayisi.setText("● Dolu (" + (yerAdet - bosAdet) + ")  ");
 
-        model.setRowCount(0);
+        model.setRowCount(0);   
         BagliListe<GirisKaydi> sirali =
                 SiralamaIslemleri.girisSaatineGore(Yardimci.tumKayitlar(yonetici));
         GirisKaydi[] kayitlar = new GirisKaydi[sirali.boyut()];
@@ -263,7 +278,7 @@ public class DurumPaneli extends JPanel {
                 k.getGirisZamani().format(Yardimci.BICIM),
                 k.isAktif() ? "-" : k.getCikisZamani().format(Yardimci.BICIM),
                 (dakika / 60) + " sa " + (dakika % 60) + " dk",
-                k.isAktif() ? "-" : "₺" + k.getUcret(),
+                k.isAktif() ? "-" : String.format("₺%.2f", k.getUcret()),
                 k.isAktif() ? "İçeride" : "Çıkış yaptı"
             });
         }
