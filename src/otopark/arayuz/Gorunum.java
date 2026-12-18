@@ -15,8 +15,8 @@ public class Gorunum{
     public static final Color YESIL = new Color(22,163,74);
     public static final Color KIRMIZI = new Color(220,38,38);
     
-    public static FONT font(int boyut,boolean kalin){
-        return new Font("Segoe UI",kalin? Font.BOLD:Font:PLAIN,boyut);
+    public static Font font(int boyut,boolean kalin){
+        return new Font("Segoe UI",kalin? Font.BOLD:Font.PLAIN,boyut);
 
     }
 
@@ -82,7 +82,7 @@ public class Gorunum{
         }
     }
 
-    public static class ParkKutusu extend JButton{
+    public static class ParkKutusu extends JButton{
         private final String kod;
         private final String plaka;
         private final boolean dolu;

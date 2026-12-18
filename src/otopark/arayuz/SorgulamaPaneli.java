@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
-import otopark.*;
+//import otopark.*;
 import otopark.islemler.SorgulIslemleri;
 import otopark.model.GirisKaydi;
 import otopark.model.ParkYeri;
