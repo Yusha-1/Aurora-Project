@@ -8,9 +8,9 @@ import otopark.yonetim.OtoparkYonetici;
 public class GirisCikisPaneli extends JPanel {
     public GirisCikisPaneli(OtoparkYonetici yonetici){
         setBackground(Gorunum.ZEMIN);
-        JTextField plaka = JTextField(15);
-        JTextField  ad = JTextField(15);
-        JTextField telefon = JTextField(15);
+        JTextField plaka = new JTextField(15);
+        JTextField  ad = new JTextField(15);
+        JTextField telefon = new  JTextField(15);
         JButton kaydet = Gorunum.buton("Araç Kaydet", Gorunum.MAVI);
         JButton giris = Gorunum.buton("Giris Yap", Gorunum.YESIL);
         JButton cikis = Gorunum.buton("Cikis Yap", Gorunum.KIRMIZI);
