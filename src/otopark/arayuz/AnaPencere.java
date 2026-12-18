@@ -3,42 +3,51 @@ package otopark.arayuz;
 import java.time.LocalDateTime;
 import otopark.model.Tarife;
 import otopark.yonetim.OtoparkYonetici;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
+import javax.swing.*;
+
 
 public class AnaPencere {
     public static void main(String[] args){
-        
-        OtoparkYonetici yonetici = new OtoparkYonetici(new Tarife(50.0,30));
-        veriyukle(yonetici);
-         
-        //Arayüz nesneleri.
-        JFrame frame = new JFrame();
-        JTabbedPane sekmeler = new JTabbedPane();
-        //JTabbedPane oluşturulan sekmeleri en üstte ekler.
-        
-        
-        //TASARIM EKLEMELERİ 
-        frame.setSize(800,600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);//pencere kapandığında program biter
-        frame.setLocationRelativeTo(null); //ekranın ortasında başlatır pencereyi
-        frame.setVisible(true);
+        SwingUtilities.invokeLater(()->{
+            OtoparkYonetici yonetici = new OtoparkYonetici(new Tarife(50.0,30));
+            veriyukle(yonetici);
+            
+            //Arayüz nesneleri.
+            JFrame frame = new JFrame("Otopark Otomasyonu");
+            DurumPaneli durum = new DurumPaneli(yonetici);
+            JTabbedPane sekmeler = new JTabbedPane();
+            //JTabbedPane oluşturulan sekmeleri en üstte ekler.
+            
+            
+            //TASARIM EKLEMELERİ 
 
-        sekmeler.addTab("OTOPARK DURUMU",new JPanel());
-        sekmeler.addTab("Giriş/Çıkış", new JPanel()); //addTabb bir sekme eklemeye yarar
-        sekmeler.addTab("Güncelle/sil", new JPanel());   //
-        sekmeler.addTab("Sıralama", new JPanel());
-        sekmeler.addTab("Sorgulama",new JPanel());
-        
-        frame.add(sekmeler);
-        frame.setVisible(true);//EN SON ÇAĞRILMASI ÖNEMLİ ÖNCE SEKME ÜRETİLİR SONRA GÖRÜNÜR HALE GELİR
+            frame.setSize(1200,780);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);//pencere kapandığında program biter
+            frame.setLocationRelativeTo(null); //ekranın ortasında başlatır pencereyi
+            frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+            frame.setVisible(true);
+
+            sekmeler.addTab("OTOPARK DURUMU",new JPanel());
+            sekmeler.addTab("Giriş/Çıkış", new JPanel()); //addTabb bir sekme eklemeye yarar
+            sekmeler.addTab("Güncelle/sil", new JPanel());   //
+            sekmeler.addTab("Sıralama", new JPanel());
+            sekmeler.addTab("Sorgulama",new JPanel());
+            sekmeler.addChangeListener(e -> durum.yenile());
+            frame.add(sekmeler);
+            frame.setVisible(true);//EN SON ÇAĞRILMASI ÖNEMLİ ÖNCE SEKME ÜRETİLİR SONRA GÖRÜNÜR HALE GELİR
+        });
+            
     }
 
     private static void veriyukle(OtoparkYonetici yonetici){
-        for(int i=1;i<=12;i++){
-            yonetici.parkYeriEkle("A"+i);
+        for (int kat = 1; kat <= 3; kat++) {
+            for (char blok = 'A'; blok <= 'C'; blok++) {
+                for (int i = 1; i <= 10; i++) {
+                    yonetici.parkYeriEkle(String.format("%d%c%02d", kat, blok, i));
+                }
+            }
         }
+
 
         yonetici.aracEkle("44AIS888","Ahmet","05556664444");
         yonetici.aracEkle("44AIS777","Mehmet","05556664445");
