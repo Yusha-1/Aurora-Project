@@ -9,7 +9,7 @@ import otopark.islemler.SiralamaIslemleri;
 import otopark.yonetim.OtoparkYonetici;
 
 
-public class SiralamaPaneli extends Jpanel{
+public class SiralamaPaneli extends JPanel{
     public SiralamaPaneli(OtoparkYonetici yonetici) {
         setLayout(new BorderLayout(10, 10));
         setBackground(Gorunum.ZEMIN);
