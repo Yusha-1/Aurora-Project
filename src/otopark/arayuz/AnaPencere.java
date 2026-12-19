@@ -25,13 +25,13 @@ public class AnaPencere {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);//pencere kapandığında program biter
             frame.setLocationRelativeTo(null); //ekranın ortasında başlatır pencereyi
             frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
-            frame.setVisible(true);
+            
 
-            sekmeler.addTab("OTOPARK DURUMU",new JPanel());
-            sekmeler.addTab("Giriş/Çıkış", new JPanel()); //addTabb bir sekme eklemeye yarar
-            sekmeler.addTab("Güncelle/sil", new JPanel());   //
-            sekmeler.addTab("Sıralama", new JPanel());
-            sekmeler.addTab("Sorgulama",new JPanel());
+            sekmeler.addTab("OTOPARK DURUMU",durum);
+            //sekmeler.addTab("Giriş/Çıkış", new GirisCikisPaneli(yonetici)); //addTabb bir sekme eklemeye yarar
+            sekmeler.addTab("Güncelle/sil", new GüncelleSilPaneli(yonetici));   //
+            sekmeler.addTab("Sıralama", new SiralamaPaneli(yonetici));
+            sekmeler.addTab("Sorgulama",new SorgulamaPaneli(yonetici));
             sekmeler.addChangeListener(e -> durum.yenile());
             frame.add(sekmeler);
             frame.setVisible(true);//EN SON ÇAĞRILMASI ÖNEMLİ ÖNCE SEKME ÜRETİLİR SONRA GÖRÜNÜR HALE GELİR
@@ -55,6 +55,6 @@ public class AnaPencere {
 
         yonetici.girisYap("44AIS888", LocalDateTime.now());
         yonetici.girisYap("44AIS999", LocalDateTime.now());
-        yonetici.girisYap("44AIS77", LocalDateTime.now());
+        yonetici.girisYap("44AIS777", LocalDateTime.now());
     }
 }

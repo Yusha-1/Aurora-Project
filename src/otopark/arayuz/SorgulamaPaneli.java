@@ -65,7 +65,7 @@ public class SorgulamaPaneli extends JPanel {
                         LocalDate.parse(bit.getText().trim(), gun).atTime(23, 59, 59, 999_999_999)))));
 
         plakaBul.addActionListener(e -> Yardimci.calistir(this, () -> {
-            GirisKaydi k = sorgu.plakaIleBul(plaka.getText());
+            GirisKaydi k = sorgu.plakaIleBul(OtoparkYonetici.plakaNormalize(plaka.getText()));
             if (k == null) throw new IllegalStateException("İçeride bu plakayla araç yok.");
             BagliListe<GirisKaydi> sonuc = new BagliListe<>();
             sonuc.sonaEkle(k);
