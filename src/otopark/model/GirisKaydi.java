@@ -43,40 +43,60 @@ public class GirisKaydi {
             this.parkYeri.doldur();
         }
     }
+    
+        // DOSYADAN YÜKLEME İÇİN – kayıt, ID'si ve saatleriyle olduğu gibi geri kurulur
+    public GirisKaydi(String kayitId, Arac arac, ParkYeri parkYeri, Tarife tarife,
+                      LocalDateTime girisZamani, LocalDateTime cikisZamani, double ucret) {
+        if (kayitId == null || arac == null || tarife == null || girisZamani == null) {
+            throw new IllegalArgumentException("Eksik kayıt bilgisi.");
+        }
+        this.kayitId = kayitId;
+        this.arac = arac;
+        this.parkYeri = parkYeri;
+        this.girisZamani = girisZamani;
+        this.cikisZamani = cikisZamani;
+        this.uygulananTarife = new Tarife(tarife);
+        this.ucret = ucret;
 
+        IdUretici.kullanildi(kayitId);   // bu ID bir daha üretilmesin
+
+        if (cikisZamani == null && parkYeri != null) {
+            parkYeri.doldur();           // araç hâlâ içerideyse yer dolu olsun
+        }
+    }
+    
     public boolean isAktif() {
         return this.cikisZamani == null;
     }
-
-    public void cikisYap(LocalDateTime cikisZamani) {
-        if (!isAktif()) {
-            throw new IllegalStateException("Bu araç zaten cikis yapmis. Kayit id: " + kayitId);
+    //Normal çıkış için
+     public void cikisYap(LocalDateTime zaman) {
+        if (!isAktif()) throw new IllegalStateException("Bu kayıt için çıkış zaten yapılmış.");
+        if (zaman == null) zaman = LocalDateTime.now();
+        if (zaman.isBefore(girisZamani)) {
+            throw new IllegalArgumentException("Çıkış zamanı giriş zamanından önce olamaz.");
         }
-        hesaplaVeAta(cikisZamani);
-
-        if (this.parkYeri != null) {
-            this.parkYeri.bosalt();
+        this.cikisZamani = zaman;
+        hesaplaVeAta();
+        if (parkYeri != null) {
+            parkYeri.bosalt();
         }
     }
 
     // UML'DEKİ cikisZamaniGuncelle(): çıkış sonradan düzeltilirse ücret yeniden hesaplanır
     // (park yeri zaten boşaltıldığı için tekrar bosalt() çağrılmaz)
-    public void cikisZamaniGuncelle(LocalDateTime yeniCikisZamani) {
-        if (isAktif()) {
-            throw new IllegalStateException("Cikis yapmamis kaydin cikis zamani güncellenemez.");
-        }
-        hesaplaVeAta(yeniCikisZamani);
-    }
-
-    private void hesaplaVeAta(LocalDateTime cikis) {
-        if (cikis == null) {
-            throw new IllegalArgumentException("Çıkış zamanı boş olamaz.");
-        }
-        if (cikis.isBefore(this.girisZamani)) {
+   // Tamamlanmış kaydın çıkış saatini düzeltme; ücret yeniden hesaplanır
+    public void cikisZamaniGuncelle(LocalDateTime yeniCikis) {
+        if (isAktif()) throw new IllegalStateException("Araç henüz çıkış yapmadı.");
+        if (yeniCikis == null) throw new IllegalArgumentException("Çıkış zamanı boş olamaz.");
+        if (yeniCikis.isBefore(girisZamani)) {
             throw new IllegalArgumentException("Çıkış zamanı giriş zamanından önce olamaz.");
         }
-        this.cikisZamani = cikis;
-        this.ucret = this.uygulananTarife.ucretHesapla(Sure.arasinda(this.girisZamani, cikis));
+        this.cikisZamani = yeniCikis;
+        hesaplaVeAta();
+    }
+
+    private void hesaplaVeAta() {
+       this.ucret = uygulananTarife.ucretHesapla(Sure.arasinda(girisZamani, cikisZamani));
     }
 
     // GETTER METHODLARI
