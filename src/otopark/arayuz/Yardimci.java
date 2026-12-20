@@ -30,15 +30,18 @@ public class Yardimci {
     }
 
 
-    public static DefaultTableModel tabloModeli(){
-        return model("Kayıt ID","Plaka","yer","Giriş","Çıkış","Ücret");
+    public static DefaultTableModel tabloModeli(){//SORGULAMA PANELİ İÇİN KATEGORİLER BURAYA YAZILDI
+        return model("Kayıt ID","Plaka","İsim","Telefon Numarası","Yer","Giriş","Çıkış","Ücret");
     }
 
     public static void doldur(DefaultTableModel model,BagliListe<GirisKaydi> kayitlar){
         model.setRowCount(0);
         for(GirisKaydi k : kayitlar){
-            model.addRow(new Object[]{
-                k.getKayitId(),k.getArac().getPlaka(),
+            model.addRow(new Object[]{//sırası ile model arayüzüne veri gönderir
+                k.getKayitId(),
+                k.getArac().getPlaka(),
+                k.getArac().getSahipAdi(),
+                k.getArac().getTelefon(),
                 k.getParkYeri().getYerNo(),
                 k.getGirisZamani().format(BICIM),
                 k.isAktif() ? "-" : k.getCikisZamani().format(BICIM),

@@ -11,7 +11,7 @@ public class Gorunum{
     public static final Color CIZGI = new Color(229,231,235);
     public static final Color SIYAH = new Color(17,24,39);
     public static final Color GRI =   new Color(107,114,128);
-    public static final Color MAVI =  new Color(137,99,235);
+    public static final Color MAVI =  new Color(137,200,235);
     public static final Color YESIL = new Color(22,163,74);
     public static final Color KIRMIZI = new Color(220,38,38);
     
