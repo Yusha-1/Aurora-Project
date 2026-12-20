@@ -4,13 +4,26 @@ import java.time.LocalDateTime;
 import otopark.model.Tarife;
 import otopark.yonetim.OtoparkYonetici;
 import javax.swing.*;
+import java.io.IOException;
+import java.nio.file.*;
 
 
 public class AnaPencere {
+    private  static final String DOSYA = "otopark.txt";
+
+
     public static void main(String[] args){
         SwingUtilities.invokeLater(()->{
             OtoparkYonetici yonetici = new OtoparkYonetici(new Tarife(50.0,30));
-            veriyukle(yonetici);
+            try{
+                if(Files.exists(Paths.get(DOSYA))){
+                    yonetici.dosyadanYukle(DOSYA);
+                }else {
+                    veriyukle(yonetici);             // ilk çalıştırma: örnek veriler
+                }
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(null, "Kayıt dosyası okunamadı: " + ex.getMessage());
+            }
             
             //Arayüz nesneleri.
             JFrame frame = new JFrame("Otopark Otomasyonu");
@@ -33,6 +46,19 @@ public class AnaPencere {
             sekmeler.addTab("Sıralama", new SiralamaPaneli(yonetici));
             sekmeler.addTab("Sorgulama",new SorgulamaPaneli(yonetici));
             sekmeler.addChangeListener(e -> durum.yenile());
+
+            //PENCERE KAPANIRKEN KAYIT İŞLEMİ YAPTIRMA
+            frame.addWindowListener(new java.awt.event.WindowAdapter(){
+                @Override
+                public void windowClosing(java.awt.event.WindowEvent e) {
+                    try {
+                        yonetici.dosyayaKaydet(DOSYA);
+                    } catch (IOException ex) {
+                        JOptionPane.showMessageDialog(frame, "Kayıt yazılamadı: " + ex.getMessage());
+                    }
+                }
+            });
+
             frame.add(sekmeler);
             frame.setVisible(true);//EN SON ÇAĞRILMASI ÖNEMLİ ÖNCE SEKME ÜRETİLİR SONRA GÖRÜNÜR HALE GELİR
         });
