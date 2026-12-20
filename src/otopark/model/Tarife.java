@@ -2,18 +2,25 @@ package otopark.model;
 import otopark.kutuphane.Sure;
 
 public class Tarife {
+   public static final double MIN_SAATLIK = 1.0;
+   public static final double MAX_SAATLIK = 300.0;
+   public static final int MAX_UCRETSIZ_DAKIKA = 60;
+
    private final double saatlikUcret;
    private final int ucretsizDakika;
    
    //TEMEL YAPILANDIRICI
    public Tarife(double saatlikUcret , int ucretsizDakika) { 
 
-    if(saatlikUcret<0) 
-       throw new IllegalArgumentException("Saatlik ücret negatif olamaz.");
+      if (Double.isNaN(saatlikUcret) || saatlikUcret < MIN_SAATLIK || saatlikUcret > MAX_SAATLIK) {
+            throw new IllegalArgumentException(
+                "Saatlik ücret " + MIN_SAATLIK + " ile " + MAX_SAATLIK + " TL arasında olmalı.");
+        }
 
-    if(ucretsizDakika<0)
-       throw new IllegalArgumentException("Ücretsiz dakika negatif olamaz.");
-
+        if (ucretsizDakika < 0 || ucretsizDakika > MAX_UCRETSIZ_DAKIKA) {
+            throw new IllegalArgumentException(
+                "Ücretsiz dakika 0 ile " + MAX_UCRETSIZ_DAKIKA + " arasında olmalı.");
+        }
 	   this.saatlikUcret = saatlikUcret;
 	   this.ucretsizDakika = ucretsizDakika;
    }
