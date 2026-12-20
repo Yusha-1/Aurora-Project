@@ -1,5 +1,12 @@
 package otopark.yonetim;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files; 
+import java.nio.file.Path;
+import java.nio.file.Paths;   
 import java.time.LocalDateTime;
 import otopark.model.Arac;
 import otopark.model.GirisKaydi;
@@ -191,4 +198,89 @@ public class OtoparkYonetici {
     public int bosYerSayisi() { return bosYerler.boyut(); }
     public int doluYerSayisi() { return parkYerleri.boyut() - bosYerler.boyut(); }
     public Tarife getGuncelTarife() { return guncelTarife; }
+    
+    //TXT YAZMA OKUMA İŞLEMLERİ(yazan : emin)
+ public void dosyayaKaydet(String dosyaYolu) throws IOException {
+    try (BufferedWriter w = Files.newBufferedWriter(Paths.get(dosyaYolu), StandardCharsets.UTF_8)) {
+        w.write("TARIFE;" + guncelTarife.getSaatlikUcret() + ";" + guncelTarife.getUcretsizDakika());
+        w.newLine();
+        for (ParkYeri y : parkYerleri.degerler()) {
+            w.write("YER;" + y.getYerNo());
+            w.newLine();
+        }
+        for (Arac a : araclar.degerler()) {
+            w.write("ARAC;" + a.getPlaka() + ";" + temizle(a.getSahipAdi()) + ";" + temizle(a.getTelefon()));
+            w.newLine();
+        }
+        for (GirisKaydi k : aktifGirisler.degerler()) {
+            w.write(kayitSatiri("AKTIF", k));
+            w.newLine();
+        }
+        for (GirisKaydi k : tamamlananlar) {
+            w.write(kayitSatiri("TAMAM", k));
+            w.newLine();
+        }
+    }
+}
+ public void dosyadanYukle(String dosyaYolu) throws IOException {
+    Path yol = Paths.get(dosyaYolu);
+    if (!Files.exists(yol)) return;
+    try (BufferedReader r = Files.newBufferedReader(yol, StandardCharsets.UTF_8)) {
+        String satir;
+        int satirNo = 0;
+        while ((satir = r.readLine()) != null) {
+            satirNo++;
+            if (satir.trim().isEmpty()) continue;
+            String[] p = satir.split(";", -1);
+            try {
+                switch (p[0]) {
+                    case "TARIFE": tarifeGuncelle(Double.parseDouble(p[1]), Integer.parseInt(p[2])); break;
+                    case "YER":    parkYeriEkle(p[1]); break;
+                    case "ARAC":   aracEkle(p[1], p[2], p[3]); break;
+                    case "AKTIF":
+                    case "TAMAM":  kayitYukle(p); break;
+                    default: throw new IllegalArgumentException("Bilinmeyen satır türü: " + p[0]);
+                }
+            } catch (RuntimeException e) {
+                throw new IOException(satirNo + ". satır okunamadı: " + satir + " (" + e.getMessage() + ")", e);
+            }
+        }
+    }
+}
+  private void kayitYukle(String[] p) {
+    Arac arac = araclar.getir(p[2]);
+        if (arac == null) arac = new Arac(p[2], "", "");   // araç sonradan silinmişse geçmiş kayıt yine görünsün
+    ParkYeri yer = parkYerleri.getir(p[3]);
+    if (yer == null) throw new IllegalStateException("Kayıttaki park yeri bulunamadı: " + p[3]);
+
+    LocalDateTime giris = LocalDateTime.parse(p[4]);
+    LocalDateTime cikis = p[5].equals("-") ? null : LocalDateTime.parse(p[5]);
+    Tarife tarife = new Tarife(Double.parseDouble(p[7]), Integer.parseInt(p[8]));
+    
+       GirisKaydi k = new GirisKaydi(p[1], arac, yer, tarife, giris, cikis, Double.parseDouble(p[6]));
+    kullanilmisYerler.koy(yer.getYerNo(), Boolean.TRUE);
+
+    if (k.isAktif()) {
+        bosYerler.sil(yer);
+        aktifGirisler.koy(arac.getPlaka(), k);
+    } else {
+        tamamlananlar.sonaEkle(k);
+    }
+  }
+   private static String kayitSatiri(String tur, GirisKaydi k) {
+    Tarife t = k.getUygulananTarife();
+    return tur + ";" + k.getKayitId()
+            + ";" + k.getArac().getPlaka()
+            + ";" + k.getParkYeri().getYerNo()
+            + ";" + k.getGirisZamani()
+            + ";" + (k.getCikisZamani() == null ? "-" : k.getCikisZamani())
+            + ";" + k.getUcret()
+            + ";" + t.getSaatlikUcret()
+            + ";" + t.getUcretsizDakika();
+}
+
+// isim/telefon içinde ; ya da satır sonu varsa dosya bozulmasın
+private static String temizle(String s) {
+    return s == null ? "" : s.replace(";", " ").replace("\n", " ").replace("\r", " ");
+}
 }
