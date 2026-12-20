@@ -62,5 +62,8 @@ public class IdUretici {
             }
         }
      }
+     public static synchronized void kullanildi(String id){
+        kullanilanlar.koy(id,true);
+     }
     }
 
