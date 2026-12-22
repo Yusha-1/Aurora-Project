@@ -35,14 +35,25 @@ public class OtoparkYonetici {
         if (plaka == null || plaka.trim().isEmpty()){
             throw new IllegalArgumentException("Plaka boş olamaz.");
         }
-        return plaka.replaceAll("\\s+", "").toUpperCase();
+        return plaka.replaceAll("\\s+", "").toUpperCase(java.util.Locale.ROOT);
+    }
+
+    public static boolean plakaGecerliMi(String p) {
+        if (p == null || !p.matches("(0[1-9]|[1-7][0-9]|8[01])[A-Z]{1,3}[0-9]{2,4}")) {
+            return false;
+        }
+        int harf = p.replaceAll("[^A-Z]", "").length();
+        int rakam = p.length() - 2 - harf;          // baştaki 2 hane il kodu
+        if (harf == 1) return rakam == 4;
+        if (harf == 2) return rakam == 3 || rakam == 4;
+        return rakam == 2 || rakam == 3;            // 3 harf
     }
 
     private static String yerNoNormalize(String yerNo){
         if (yerNo == null || yerNo.trim().isEmpty()){
             throw new IllegalArgumentException("Park yeri numarası boş olamaz.");
         }
-        return yerNo.trim().toUpperCase();
+        return yerNo.trim().toUpperCase(java.util.Locale.ROOT);
     }
 
     private static int yerNoKarsilastir(String a, String b){
@@ -65,6 +76,9 @@ public class OtoparkYonetici {
 
     public void aracEkle(String plaka, String sahipAdi, String telefon) {
         plaka = plakaNormalize(plaka);
+        if (!plakaGecerliMi(plaka)){
+            throw new IllegalArgumentException("Geçersiz plaka: " + plaka + "(Örnek : 34ABC123)");
+        }
         if (araclar.iceriyor(plaka)){
             throw new IllegalStateException("Bu plaka zaten kayıtlı: " + plaka);
         }
@@ -169,12 +183,23 @@ public class OtoparkYonetici {
         arac.setTelefon(yeniTelefon);
     }
 
-        public void cikisZamaniGuncelle(String kayitId, LocalDateTime yeniCikis) {
+    public void cikisZamaniGuncelle(String kayitId, LocalDateTime yeniCikis) {
         if (kayitId == null) {
             throw new IllegalArgumentException("Kayıt ID boş olamaz.");
         }
+        if (yeniCikis == null) {
+            throw new IllegalArgumentException("Çıkış zamanı boş olamaz.");
+        }
+        // gelecekteki bir saat girilemez
+        if (yeniCikis.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Çıkış zamanı şu andan sonra olamaz.");
+        }
         for (GirisKaydi k : tamamlananlar) {
             if (k.getKayitId().equals(kayitId)) {
+                // çıkış, girişten önce olamaz
+                if (yeniCikis.isBefore(k.getGirisZamani())) {
+                    throw new IllegalArgumentException("Çıkış zamanı giriş zamanından önce olamaz.");
+                }
                 k.cikisZamaniGuncelle(yeniCikis);
                 return;
             }
