@@ -4,11 +4,11 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.time.format.*;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
-//import otopark.*;
 import otopark.islemler.SorgulIslemleri;
 import otopark.model.GirisKaydi;
 import otopark.model.ParkYeri;
@@ -23,7 +23,7 @@ public class SorgulamaPaneli extends JPanel {
         setBorder(new EmptyBorder(14,18,16,18));
 
         SorgulIslemleri sorgu = new SorgulIslemleri(yonetici);
-        DateTimeFormatter gun = DateTimeFormatter.ofPattern(("dd.MM.yyyy"));
+        DateTimeFormatter gun = DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
         JTextField bas = new JTextField(LocalDate.now().format(gun),10);
         JTextField bit = new JTextField(LocalDate.now().format(gun),10);
         JTextField plaka = new JTextField(10);
@@ -59,10 +59,21 @@ public class SorgulamaPaneli extends JPanel {
         add(ust, BorderLayout.NORTH);
         add(Gorunum.tablo(model), BorderLayout.CENTER);
 
-        tarihBul.addActionListener(e -> Yardimci.calistir(this, () -> Yardimci.doldur(model,
-                sorgu.tarihAraligi(
-                        LocalDate.parse(bas.getText().trim(), gun).atStartOfDay(),
-                        LocalDate.parse(bit.getText().trim(), gun).atTime(23, 59, 59, 999_999_999)))));
+        tarihBul.addActionListener(e -> Yardimci.calistir(this, () -> {
+            LocalDate b1;
+            LocalDate b2;
+            try {
+                b1 = LocalDate.parse(bas.getText().trim(), gun);
+                b2 = LocalDate.parse(bit.getText().trim(), gun);
+            } catch (DateTimeParseException ex) { //SORGU panelindeki tarih kısmına farklı yazılmasını önler
+                throw new IllegalArgumentException("Tarih hatalı. Örnek: 24.12.2026");
+            }
+            if (b1.isAfter(b2)) {
+                throw new IllegalArgumentException("Başlangıç tarihi bitişten sonra olamaz.");
+            }
+            Yardimci.doldur(model, sorgu.tarihAraligi(
+                    b1.atStartOfDay(), b2.atTime(23, 59, 59, 999_999_999)));
+        }));
 
         plakaBul.addActionListener(e -> Yardimci.calistir(this, () -> {
             GirisKaydi k = sorgu.plakaIleBul(OtoparkYonetici.plakaNormalize(plaka.getText()));
