@@ -155,9 +155,14 @@ public class DurumPaneli extends JPanel {
         if (yer == null){
             throw new IllegalStateException("Lütfen bir park yeri seçiniz.");
         }
-        if (yonetici.aracBul(plaka.getText()) == null) {
+        String p = OtoparkYonetici.plakaNormalize(plaka.getText());
+        if (!OtoparkYonetici.plakaGecerliMi(p)) {
+            throw new IllegalArgumentException("Geçersiz plaka: " + p + " (Örnek: 34ABC123)");
+        }
+        if (yonetici.aracBul(p) == null) {
             String ad = JOptionPane.showInputDialog(this, "Yeni araç. Sahip adı:");
             if (ad == null) return;
+            OtoparkYonetici.adKontrol(ad);   // ad hatalıysa telefonu hiç sorma
             String telefon = JOptionPane.showInputDialog(this, "Telefon:");
             if (telefon == null) return;
             yonetici.aracEkle(plaka.getText(), ad, telefon);

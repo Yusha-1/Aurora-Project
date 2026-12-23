@@ -39,9 +39,10 @@ public class OtoparkYonetici {
     }
 
     public static boolean plakaGecerliMi(String p) {
-        if (p == null || !p.matches("(0[1-9]|[1-7][0-9]|8[01])[A-Z]{1,3}[0-9]{2,4}")) {
+         if (p == null || !p.matches("(0[1-9]|[1-7][0-9]|8[01])[A-PR-VYZ]{1,3}[0-9]{2,4}")) {
             return false;
         }
+        if (p.matches(".*[A-Z]0+")) return false;
         int harf = p.replaceAll("[^A-Z]", "").length();
         int rakam = p.length() - 2 - harf;          // baştaki 2 hane il kodu
         if (harf == 1) return rakam == 4;
@@ -53,7 +54,36 @@ public class OtoparkYonetici {
         if (yerNo == null || yerNo.trim().isEmpty()){
             throw new IllegalArgumentException("Park yeri numarası boş olamaz.");
         }
-        return yerNo.trim().toUpperCase(java.util.Locale.ROOT);
+        return yerNo.replaceAll("\\s+", "").toUpperCase(java.util.Locale.ROOT);
+    }
+
+    public static String adKontrol(String ad) {
+        if (ad == null || ad.trim().isEmpty()) {
+            throw new IllegalArgumentException("Sahip adı boş olamaz.");
+        }
+        ad = ad.trim().replaceAll("\\s+", " ");
+        if (ad.length() < 2 || ad.length() > 40) {
+            throw new IllegalArgumentException("Sahip adı 2 ile 40 karakter arasında olmalı.");
+        }
+        if (!ad.matches("\\p{L}+( \\p{L}+)*")) {
+            throw new IllegalArgumentException("Sahip adında sadece harf ve boşluk olabilir.");
+        }
+        String kucuk = ad.toLowerCase(java.util.Locale.forLanguageTag("tr-TR"));
+        if (kucuk.matches(".*(.)\\1\\1.*")) {
+            throw new IllegalArgumentException("Sahip adında aynı harf art arda 2'den fazla yazılamaz.");
+        }
+        return ad;
+    }
+
+    public static String telefonKontrol(String telefon) {
+        if (telefon == null || telefon.trim().isEmpty()) {
+            throw new IllegalArgumentException("Telefon boş olamaz.");
+        }
+        telefon = telefon.replaceAll("[\\s()-]", "");
+        if (!telefon.matches("05[0-9]{9}")) {
+            throw new IllegalArgumentException("Telefon 05 ile başlamalı ve tam 11 rakam olmalı. Örnek: 0550 504 54 56");
+        }
+        return telefon;
     }
 
     private static int yerNoKarsilastir(String a, String b){
@@ -66,6 +96,9 @@ public class OtoparkYonetici {
 
     public void parkYeriEkle(String yerNo){
         yerNo = yerNoNormalize(yerNo);
+        if (!yerNo.matches("[1-3][A-C](0[1-9]|[1-9][0-9])")) {
+            throw new IllegalArgumentException("Geçersiz park yeri: " + yerNo + " (Örnek: 1A11 - kat 1-3, blok A-C, numara 01-99)");
+        }
         if (parkYerleri.iceriyor(yerNo)){
             throw new IllegalStateException("Bu park yeri zaten kayıtlı: " + yerNo);
         }
@@ -79,6 +112,8 @@ public class OtoparkYonetici {
         if (!plakaGecerliMi(plaka)){
             throw new IllegalArgumentException("Geçersiz plaka: " + plaka + "(Örnek : 34ABC123)");
         }
+        sahipAdi = adKontrol(sahipAdi);
+        telefon = telefonKontrol(telefon);
         if (araclar.iceriyor(plaka)){
             throw new IllegalStateException("Bu plaka zaten kayıtlı: " + plaka);
         }
@@ -179,6 +214,8 @@ public class OtoparkYonetici {
         if (arac == null) {
             throw new IllegalStateException("Araç kayıtlı değil: " + plaka);
         }
+        yeniAd = adKontrol(yeniAd);
+        yeniTelefon = telefonKontrol(yeniTelefon);
         arac.setSahipAdi(yeniAd);
         arac.setTelefon(yeniTelefon);
     }
@@ -200,11 +237,28 @@ public class OtoparkYonetici {
                 if (yeniCikis.isBefore(k.getGirisZamani())) {
                     throw new IllegalArgumentException("Çıkış zamanı giriş zamanından önce olamaz.");
                 }
+                cakismaKontrol(k, yeniCikis, tamamlananlar);
+                cakismaKontrol(k, yeniCikis, aktifGirisler.degerler());
                 k.cikisZamaniGuncelle(yeniCikis);
                 return;
             }
         }
         throw new IllegalStateException("Tamamlanmış kayıt bulunamadı: #" + kayitId);
+    }
+
+    // Aynı araç ya da aynı park yeri, aynı saatlerde başka bir kayıtta da görünemez
+    private static void cakismaKontrol(GirisKaydi k, LocalDateTime yeniCikis, BagliListe<GirisKaydi> kayitlar) {
+        for (GirisKaydi d : kayitlar) {
+            if (d == k) continue;
+            boolean ayniArac = d.getArac().getPlaka().equals(k.getArac().getPlaka());
+            boolean ayniYer = d.getParkYeri() == k.getParkYeri();
+            if (!ayniArac && !ayniYer) continue;
+            boolean oncekiBitti = !d.isAktif() && !d.getCikisZamani().isAfter(k.getGirisZamani());
+            boolean sonraBasladi = !d.getGirisZamani().isBefore(yeniCikis);
+            if (!oncekiBitti && !sonraBasladi) {
+                throw new IllegalArgumentException("Bu çıkış zamanı başka bir kayıtla çakışıyor: #" + d.getKayitId());
+            }
+        }
     }
 
     public void tarifeGuncelle(double saatlikUcret, int ucretsizDakika) {
@@ -216,6 +270,7 @@ public class OtoparkYonetici {
     public BagliListe<Arac> getAraclar() { return araclar.degerler(); }
     public BagliListe<ParkYeri> getParkYerleri() { return parkYerleri.degerler(); }
 
+    public ParkYeri parkYeriBul(String yerNo) { return parkYerleri.getir(yerNoNormalize(yerNo)); }
     public Arac aracBul(String plaka) { return araclar.getir(plakaNormalize(plaka)); }
     public GirisKaydi aktifKayitBul(String plaka) { return aktifGirisler.getir(plakaNormalize(plaka)); }
 
@@ -261,7 +316,7 @@ public class OtoparkYonetici {
                 switch (p[0]) {
                     case "TARIFE": tarifeGuncelle(Double.parseDouble(p[1]), Integer.parseInt(p[2])); break;
                     case "YER":    parkYeriEkle(p[1]); break;
-                    case "ARAC":   aracEkle(p[1], p[2], p[3]); break;
+                    case "ARAC":   araclar.koy(p[1], new Arac(p[1], p[2], p[3])); break;   // eski kayıtlar yüzünden program açılmaz olmasın
                     case "AKTIF":
                     case "TAMAM":  kayitYukle(p); break;
                     default: throw new IllegalArgumentException("Bilinmeyen satır türü: " + p[0]);
@@ -274,7 +329,12 @@ public class OtoparkYonetici {
 }
   private void kayitYukle(String[] p) {
     Arac arac = araclar.getir(p[2]);
-        if (arac == null) arac = new Arac(p[2], "", "");   // araç sonradan silinmişse geçmiş kayıt yine görünsün
+    String ad = p.length > 10 ? p[9] : (arac == null ? "" : arac.getSahipAdi());
+    String tel = p.length > 10 ? p[10] : (arac == null ? "" : arac.getTelefon());
+    // araç silinmişse ya da plaka başkasına geçmişse geçmiş kayıt kendi sahibiyle görünsün
+    if (arac == null || !arac.getSahipAdi().equals(ad) || !arac.getTelefon().equals(tel)) {
+        arac = new Arac(p[2], ad, tel);
+    }
     ParkYeri yer = parkYerleri.getir(p[3]);
     if (yer == null) throw new IllegalStateException("Kayıttaki park yeri bulunamadı: " + p[3]);
 
@@ -301,7 +361,9 @@ public class OtoparkYonetici {
             + ";" + (k.getCikisZamani() == null ? "-" : k.getCikisZamani())
             + ";" + k.getUcret()
             + ";" + t.getSaatlikUcret()
-            + ";" + t.getUcretsizDakika();
+            + ";" + t.getUcretsizDakika()
+            + ";" + temizle(k.getArac().getSahipAdi())
+            + ";" + temizle(k.getArac().getTelefon());
 }
 
 // isim/telefon içinde ; ya da satır sonu varsa dosya bozulmasın
