@@ -68,7 +68,7 @@ public class DurumPaneli extends JPanel {
         JPanel hareketler = new Gorunum.Kart(new BorderLayout(0, 8));
         hareketler.add(Gorunum.yazi("Son Hareketler", 17, true, Gorunum.SIYAH), BorderLayout.NORTH);
         hareketler.add(Gorunum.tablo(model), BorderLayout.CENTER);
-        hareketler.setPreferredSize(new Dimension(0, 150));
+        hareketler.setPreferredSize(new Dimension(0, 210));
 
         add(ust, BorderLayout.NORTH);
         add(orta, BorderLayout.CENTER);
@@ -131,7 +131,7 @@ public class DurumPaneli extends JPanel {
         giris.addActionListener(e -> Yardimci.calistir(this, this::girisIslemi));
         cikis.addActionListener(e -> Yardimci.calistir(this, this::cikisIslemi));
 
-        JPanel form = new JPanel(new GridLayout(0, 1, 0, 3));
+        JPanel form = new JPanel(new GridLayout(0, 1, 0, 8));
         form.setOpaque(false);
         form.add(Gorunum.yazi("Hızlı Araç İşlemi", 17, true, Gorunum.SIYAH));
         form.add(Gorunum.yazi("Plaka", 12, false, Gorunum.GRI));
@@ -142,7 +142,7 @@ public class DurumPaneli extends JPanel {
         form.add(cikis);
 
         JPanel p = new Gorunum.Kart(new BorderLayout());
-        p.add(form, BorderLayout.CENTER);
+        p.add(form, BorderLayout.NORTH);
         p.setPreferredSize(new Dimension(270, 0));
         return p;
     }
