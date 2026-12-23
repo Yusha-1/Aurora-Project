@@ -36,9 +36,9 @@ public class SorgulamaPaneli extends JPanel {
         //Sorgulama panelindeki tarihe göre sorgulamadaki UI`lar
         JPanel ilk = new JPanel(new FlowLayout());
         ilk.setOpaque(false);
-        ilk.add(new JLabel("Başlangıç: "));
+        ilk.add(new JLabel("BAŞLANGIÇ:"));
         ilk.add(bas);
-        ilk.add(new JLabel("Bitiş::" ));
+        ilk.add(new JLabel(" BİTİŞ:" ));                                
         ilk.add(bit);
         ilk.add(tarihBul);
 
