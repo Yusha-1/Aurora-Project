@@ -23,6 +23,7 @@ public class AnaPencere {
                 }
                 } catch (IOException ex) {
                     JOptionPane.showMessageDialog(null, "Kayıt dosyası okunamadı: " + ex.getMessage());
+                    return;
             }
             
             //Arayüz nesneleri.

@@ -33,16 +33,16 @@ public class SorgulamaPaneli extends JPanel {
         JButton yerBul   =      Gorunum.buton("Yer Bul",Gorunum.MAVI);
         JButton icerdekiler =   Gorunum.buton("İçerideki Araçlar",Gorunum.KIRMIZI);
         DefaultTableModel model = Yardimci.tabloModeli();
-
+        //Sorgulama panelindeki tarihe göre sorgulamadaki UI`lar
         JPanel ilk = new JPanel(new FlowLayout());
         ilk.setOpaque(false);
-        ilk.add(new JLabel("Başlangıç: "));
+        ilk.add(new JLabel("BAŞLANGIÇ:"));
         ilk.add(bas);
-        ilk.add(new JLabel("Bitiş::" ));
+        ilk.add(new JLabel(" BİTİŞ:" ));                                
         ilk.add(bit);
         ilk.add(tarihBul);
 
-
+        //Sorgulama Panelindeki plakaya göre ve park yerine göre Sorgu UI`ları
         JPanel ikinci = new JPanel(new FlowLayout());
         ikinci.setOpaque(false);
         ikinci.add(new JLabel("Plaka")); 
