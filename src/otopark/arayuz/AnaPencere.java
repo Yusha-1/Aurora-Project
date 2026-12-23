@@ -46,8 +46,9 @@ public class AnaPencere {
             sekmeler.addTab("Güncelle/sil", new GüncelleSilPaneli(yonetici));   //
             sekmeler.addTab("Sıralama", new SiralamaPaneli(yonetici));
             sekmeler.addTab("Sorgulama",new SorgulamaPaneli(yonetici));
-            sekmeler.addChangeListener(e -> durum.yenile());
-
+            sekmeler.addChangeListener(e -> {durum.yenile();otomatikKaydet(yonetici);});
+            new javax.swing.Timer(3000,e -> otomatikKaydet(yonetici)).start();
+            //her 30 saniyede bir otomatik kayıt yapmasını sağlar
             //PENCERE KAPANIRKEN KAYIT İŞLEMİ YAPTIRMA
             frame.addWindowListener(new java.awt.event.WindowAdapter(){
                 @Override
@@ -56,6 +57,7 @@ public class AnaPencere {
                         yonetici.dosyayaKaydet(DOSYA);
                     } catch (IOException ex) {
                         JOptionPane.showMessageDialog(frame, "Kayıt yazılamadı: " + ex.getMessage());
+                        return;
                     }
                 }
             });
@@ -64,6 +66,14 @@ public class AnaPencere {
             frame.setVisible(true);//EN SON ÇAĞRILMASI ÖNEMLİ ÖNCE SEKME ÜRETİLİR SONRA GÖRÜNÜR HALE GELİR
         });
             
+    }
+
+    private static void otomatikKaydet(OtoparkYonetici yonetici){
+        try{
+            yonetici.dosyayaKaydet(DOSYA);
+        } catch(IOException ex){
+            System.err.println("Otomatik kayıt yapılamadı: "+ex.getMessage());
+        }
     }
 
     private static void veriyukle(OtoparkYonetici yonetici){

@@ -45,10 +45,10 @@ public class SorgulamaPaneli extends JPanel {
         //Sorgulama Panelindeki plakaya göre ve park yerine göre Sorgu UI`ları
         JPanel ikinci = new JPanel(new FlowLayout());
         ikinci.setOpaque(false);
-        ikinci.add(new JLabel("Plaka")); 
+        ikinci.add(new JLabel("PLAKA")); 
         ikinci.add(plaka);
         ikinci.add(plakaBul);
-        ikinci.add(new JLabel("Park Yeri: "));
+        ikinci.add(new JLabel("PARK YERİ: "));
         ikinci.add(yerNo);
         ikinci.add(yerBul);
         ikinci.add(icerdekiler);
@@ -66,7 +66,7 @@ public class SorgulamaPaneli extends JPanel {
 
         plakaBul.addActionListener(e -> Yardimci.calistir(this, () -> {
             GirisKaydi k = sorgu.plakaIleBul(OtoparkYonetici.plakaNormalize(plaka.getText()));
-            if (k == null) throw new IllegalStateException("İçeride bu plakayla araç yok.");
+            if (k == null) throw new IllegalStateException("İçeride bu plakayla araç YOK.");
             BagliListe<GirisKaydi> sonuc = new BagliListe<>();
             sonuc.sonaEkle(k);
             Yardimci.doldur(model, sonuc);
@@ -74,7 +74,7 @@ public class SorgulamaPaneli extends JPanel {
 
         yerBul.addActionListener(e -> Yardimci.calistir(this, () -> {
             ParkYeri yer = sorgu.parkYeriIleBul(yerNo.getText());
-            if (yer == null) throw new IllegalStateException("Bu yerde araç yok.");
+            if (yer == null) throw new IllegalStateException("Bu park yeri boş.");
             BagliListe<GirisKaydi> sonuc = new BagliListe<>();
             for (GirisKaydi k : sorgu.icerdekiAraclar()) {
                 if (k.getParkYeri() == yer) sonuc.sonaEkle(k);
