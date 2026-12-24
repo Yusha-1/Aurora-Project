@@ -111,7 +111,7 @@ public class GirisKaydi {
     @Override
     public String toString() {
         return "GirisKaydi{id=" + kayitId
-                + ", arac=" + arac
+                + ", arac=" + arac.getPlaka()
                 + ", parkYeri=" + parkYeri
                 + ", giris=" + girisZamani
                 + ", cikis=" + cikisZamani
