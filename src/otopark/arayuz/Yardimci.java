@@ -2,6 +2,8 @@ package otopark.arayuz;
 
 import java.awt.Component;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
@@ -10,7 +12,7 @@ import otopark.yapilar.BagliListe;
 import otopark.yonetim.OtoparkYonetici;
 
 public class Yardimci {
-    public static final DateTimeFormatter BICIM = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+    public static final DateTimeFormatter BICIM = DateTimeFormatter.ofPattern("dd.MM.uuuu HH:mm").withResolverStyle(ResolverStyle.STRICT);
     
     public static void calistir(Component yer,Runnable islem){
         try{
